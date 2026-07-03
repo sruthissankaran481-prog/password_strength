@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Password Strength Analyzer | Cybersecurity Cockpit</title>
+    <meta name="description" content="A premium, full-featured cybersecurity dashboard for real-time password analysis, cryptographically secure password generation, entropy evaluation, and security learning." />
+    <!-- Preload fonts to avoid layout shift -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="/src/index.css" />
+  </head>
+  <body>
+    <!-- Background Canvas for Interactive Particle Animation -->
+    <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+    <!-- Canvas for Success Confetti -->
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Mouse Spotlight Overlay -->
+    <div class="mouse-glow" aria-hidden="true"></div>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+      
+      <!-- 1. Navigation Bar -->
+      <nav class="navbar" role="navigation" aria-label="Main Navigation">
+        <a href="#" class="logo-container" aria-label="Password Strength Analyzer Home">
+          <div class="logo-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <span class="logo-text">CYBER_SHIELD</span>
+        </a>
+
+        <div class="nav-controls">
+          <button id="sound-toggle-btn" class="sound-toggle" aria-label="Toggle mechanical keyboard typing sounds" title="Toggle audio feedback">
+            <svg id="sound-on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px;">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <svg id="sound-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px; display:none;">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <span id="sound-status-text">SOUND_OFF</span>
+          </button>
+          
+          <div class="theme-indicator" aria-label="Security Environment Protocol Status" title="Cybersecurity Protocol State">
+            <span>SECURE_SESSION</span>
+          </div>
+        </div>
+      </nav>
+
+      <!-- 2. Hero Section -->
+      <header class="hero" role="banner">
+        <div class="hero-shield" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h1 id="hero-title" aria-label="Password Strength Analyzer">
+          <span id="typing-heading"></span><span class="typed-cursor" aria-hidden="true">|</span>
+        </h1>
+        <p>
+          Evaluate credential entropy against brute-force matrices, generate cryptographically secure passwords locally, and audit your security exposure in real time.
+        </p>
+      </header>
+
+      <!-- 3. Primary Bento Dashboard Grid -->
+      <main class="dashboard-grid" role="main">
+        
+        <!-- COLUMN 1: PASSWORD ANALYZER & LIVE CHECKS -->
+        <section class="cyber-card" aria-labelledby="analyzer-card-title">
+          <h2 id="analyzer-card-title" class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+            </svg>
+            Analyzer Terminal
+          </h2>
+
+          <!-- Input Controls -->
+          <div class="input-wrapper">
+            <input 
+              type="password" 
+              id="password-input" 
+              class="password-input" 
+              placeholder="Enter credential to analyze..." 
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Password to analyze"
+              aria-describedby="strength-val"
+            />
+            <div class="input-actions">
+              <button id="toggle-visibility-btn" class="action-btn" aria-label="Toggle password visibility" title="Toggle visibility">
+                <!-- Eye icon -->
+                <svg id="eye-open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <!-- Eye off icon -->
+                <svg id="eye-closed-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+              <button id="copy-analyzer-btn" class="action-btn" aria-label="Copy input password to clipboard" title="Copy to clipboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </button>
+              <button id="clear-analyzer-btn" class="action-btn" aria-label="Clear password" title="Clear input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Strength Gauge -->
+          <div class="gauge-container">
+            <div class="gauge-svg-wrapper">
+              <svg class="gauge-svg" width="80" height="80">
+                <circle class="gauge-bg" cx="40" cy="40" r="36" />
+                <circle id="gauge-fill" class="gauge-fill" cx="40" cy="40" r="36" />
+              </svg>
+              <div id="gauge-score" class="gauge-text">0%</div>
+            </div>
+            
+            <div class="strength-info">
+              <span class="strength-label">Audit Result</span>
+              <span id="strength-val" class="strength-value">EMPTY</span>
+              <div class="strength-progress-bar">
+                <div id="strength-progress-fill" class="strength-progress-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Password Requirements Checklist -->
+          <div class="checklist-wrapper">
+            <ul class="checklist" aria-label="Password requirements validation list">
+              <li id="req-length" class="checklist-item">
+                <span class="checklist-icon">
+                  <svg class="icon-cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+                <span>At least 8 characters (12+ highly recommended)</span>
+              </li>
+              <li id="req-upper" class="checklist-item">
+                <span class="checklist-icon">
+                  <svg class="icon-cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+                <span>Contains uppercase letter</span>
+              </li>
+              <li id="req-lower" class="checklist-item">
+                <span class="checklist-icon">
+                  <svg class="icon-cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+                <span>Contains lowercase letter</span>
+              </li>
+              <li id="req-number" class="checklist-item">
+                <span class="checklist-icon">
+                  <svg class="icon-cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+                <span>Contains numeric digit (0-9)</span>
+              </li>
+              <li id="req-special" class="checklist-item">
+                <span class="checklist-icon">
+                  <svg class="icon-cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+                <span>Contains special symbol (e.g., @, #, $, %)</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Dynamic Personalized Suggestions Box -->
+          <div id="feedback-box" class="feedback-box">
+            <div class="feedback-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span>Vulnerability Warnings</span>
+            </div>
+            <ul id="feedback-list" class="feedback-list">
+              <!-- Dynamically populated suggestions -->
+            </ul>
+          </div>
+        </section>
+
+        <!-- COLUMN 2: GENERATOR & STATISTICS -->
+        <section class="cyber-card" aria-labelledby="generator-card-title">
+          <h2 id="generator-card-title" class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            Cryptographic Key Generator
+          </h2>
+
+          <div class="generator-controls">
+            <!-- Length Slider Group -->
+            <div class="slider-group">
+              <div class="slider-header">
+                <span class="slider-title">Entropy Length</span>
+                <span id="slider-val" class="slider-val">16 characters</span>
+              </div>
+              <div class="slider-input-wrapper">
+                <input 
+                  type="range" 
+                  id="length-slider" 
+                  class="slider-range" 
+                  min="8" 
+                  max="32" 
+                  value="16"
+                  aria-label="Generated password character length selector"
+                />
+              </div>
+            </div>
+
+            <!-- Custom Options Grid -->
+            <div class="checkbox-grid" aria-label="Character composition selection">
+              <label class="checkbox-label" title="Include capital alphabetical characters">
+                <input type="checkbox" id="gen-upper" checked />
+                <span class="checkbox-custom" aria-hidden="true"></span>
+                <span>Uppercase (A-Z)</span>
+              </label>
+
+              <label class="checkbox-label" title="Include lowercase alphabetical characters">
+                <input type="checkbox" id="gen-lower" checked />
+                <span class="checkbox-custom" aria-hidden="true"></span>
+                <span>Lowercase (a-z)</span>
+              </label>
+
+              <label class="checkbox-label" title="Include numeric values">
+                <input type="checkbox" id="gen-numbers" checked />
+                <span class="checkbox-custom" aria-hidden="true"></span>
+                <span>Numbers (0-9)</span>
+              </label>
+
+              <label class="checkbox-label" title="Include special character symbols">
+                <input type="checkbox" id="gen-symbols" checked />
+                <span class="checkbox-custom" aria-hidden="true"></span>
+                <span>Symbols (!@#$...)</span>
+              </label>
+
+              <label class="checkbox-label" title="Exclude lookalike characters like l, 1, I, o, 0, O">
+                <input type="checkbox" id="gen-exclude-similar" />
+                <span class="checkbox-custom" aria-hidden="true"></span>
+                <span>Exclude Similar</span>
+              </label>
+
+              <label class="checkbox-label" title="Exclude highly ambiguous brackets and slashes">
+                <input type="checkbox" id="gen-exclude-ambiguous" />
+                <span class="checkbox-custom" aria-hidden="true"></span>
+                <span>No Brackets/Slashes</span>
+              </label>
+            </div>
+
+            <button id="generate-btn" class="generate-btn" aria-label="Generate strong secure password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 18px; height: 18px;">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+              GENERATE_KEY
+            </button>
+          </div>
+
+          <!-- Separator space -->
+          <div style="margin-bottom: 2rem;"></div>
+
+          <!-- Password Statistics Subpanel -->
+          <div class="stats-header" style="font-family: var(--font-display); font-size: 1rem; font-weight: 600; margin-bottom: 1rem; color: var(--primary); letter-spacing: 0.05em; text-transform: uppercase;">
+            Telemetry Metrics
+          </div>
+          <div class="stats-grid" aria-label="Password Security Metrics Panel">
+            <div class="stat-box" title="Brute Force cracking duration at 100 billion guesses per second">
+              <div class="stat-label">Crack Duration</div>
+              <div id="stat-crack-time" class="stat-value highlight-cyan">Instantly</div>
+            </div>
+
+            <div class="stat-box" title="Mathematical information complexity in bits">
+              <div class="stat-label">Entropy Score</div>
+              <div id="stat-entropy" class="stat-value">0 bits</div>
+            </div>
+
+            <div class="stat-box" title="Character Count">
+              <div class="stat-label">Password Length</div>
+              <div id="stat-length" class="stat-value">0</div>
+            </div>
+
+            <div class="stat-box" title="Calculated character density score">
+              <div class="stat-label">Complexity</div>
+              <div id="stat-complexity" class="stat-value">Low</div>
+            </div>
+
+            <div class="stat-box" title="Computed threat protection assessment">
+              <div class="stat-label">Defense Level</div>
+              <div id="stat-level" class="stat-value highlight-green">Lv. 0</div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- 4. Interactive History Graph and Cybersecurity Facts Grid -->
+      <section class="secondary-grid">
+        <!-- Password History and Progress Graph -->
+        <div class="cyber-card" aria-labelledby="history-card-title">
+          <h2 id="history-card-title" class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            Audit History & Trends
+          </h2>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: -0.75rem; margin-bottom: 1rem;">
+            Visualization of audited credentials strength progression over time. Done locally for offline secrecy.
+          </p>
+
+          <div class="chart-container">
+            <canvas id="history-canvas" aria-label="Visual trend graph showing changes in audited password strengths over time"></canvas>
+          </div>
+
+          <div id="history-list-wrapper" class="history-list">
+            <!-- Populated by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Live Cyber Facts Tick and Sound Controls -->
+        <div class="cyber-card" aria-labelledby="facts-card-title">
+          <h2 id="facts-card-title" class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            Cybersecurity Knowledge Terminal
+          </h2>
+          
+          <div class="fact-box">
+            <p id="fact-content" class="fact-text">
+              Did you know? Brute forcing an 8-character password that includes only lowercase letters takes less than 5 minutes. Adding just one uppercase character and one symbol stretches this to several days.
+            </p>
+            <button id="next-fact-btn" class="fact-refresh" aria-label="Load another cyber fact">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+              </svg>
+              GET_NEXT_INTEL
+            </button>
+          </div>
+
+          <!-- Educational checklist details -->
+          <div style="margin-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 1.5rem;">
+            <div style="font-family: var(--font-display); font-size: 0.95rem; font-weight: 600; color: var(--primary); margin-bottom: 0.75rem;">
+              SYSTEM_STATUS // LOGICAL_VERDICT
+            </div>
+            <p id="logical-verdict" style="font-size: 0.85rem; line-height: 1.5; color: var(--text-muted);">
+              Awaiting credentials. Enter a password or click the GENERATE_KEY button to start security auditing.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Educational Tips and Cybersecurity Best Practices Section -->
+      <section id="tips" class="tips-section" aria-labelledby="tips-section-title">
+        <h2 id="tips-section-title">Password Defense Protocols</h2>
+        <div class="tips-grid">
+          
+          <article class="tip-card">
+            <div class="tip-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <h3>Why Entropy Matters</h3>
+            <p>
+              Brute-force systems test trillions of combinations per second. High password entropy—derived from long length and random character sets—exponentially increases the combinations, making cracking mathematically impossible.
+            </p>
+          </article>
+
+          <article class="tip-card">
+            <div class="tip-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+                <polyline points="17 11 19 13 23 9"></polyline>
+              </svg>
+            </div>
+            <h3>Multi-Factor Auth (MFA)</h3>
+            <p>
+              Always enable MFA. Even if a password is compromised via a breach or keylogger, a secondary authorization code (via Authenticator app or hardware key) prevents unauthorized account access.
+            </p>
+          </article>
+
+          <article class="tip-card">
+            <div class="tip-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <h3>Password Managers</h3>
+            <p>
+              Humans are bad at memorizing hundreds of strong random passwords. Use a reliable password manager (like Bitwarden, 1Password, or KeePass) to generate and store cryptographically secure keys in an encrypted vault.
+            </p>
+          </article>
+
+          <article class="tip-card">
+            <div class="tip-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+              </svg>
+            </div>
+            <h3>Strict No-Reuse Rule</h3>
+            <p>
+              If a single website is breached, hackers will test that exact email/password combo across thousands of other platforms (credential stuffing). Unique passwords for every site isolate risk and keep you protected.
+            </p>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- 6. Footer -->
+      <footer class="footer" role="contentinfo">
+        <div class="footer-socials">
+          <a href="https://github.com" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="Visit our GitHub Profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+            </svg>
+          </a>
+          <a href="https://linkedin.com" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+              <rect x="2" y="9" width="4" height="12"></rect>
+              <circle cx="4" cy="4" r="2"></circle>
+            </svg>
+          </a>
+          <a href="mailto:sruthissankaran481@gmail.com" class="social-link" aria-label="Send us an email notification">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </a>
+        </div>
+        <p class="footer-copy">&copy; 2026 Password Strength Analyzer. Created for optimal local cybersecurity protection.</p>
+        <p style="font-family: var(--font-mono); font-size: 0.75rem; color: rgba(255, 255, 255, 0.15); margin-top: 0.5rem;">CLIENT_SIDE_CRYPTOGRAPHY_ACTIVE // SECURE_SHA_256</p>
+      </footer>
+
+    </div>
+
+    <!-- Toast Popup Notifications Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  </body>
+</html>
